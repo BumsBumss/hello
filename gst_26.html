@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>강사 제어판 — 팩트체크! 광고 읽기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#232A44; --bg:#EEF3FB; --blue:#2E5BFF; --blue-soft:#E3EAFF;
+  --yellow:#FFD23F; --red:#E8443A; --green:#1FA97A; --green-soft:#E0F5EE;
+  --gray:#8A93AD; --shadow:4px 4px 0 var(--ink);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'IBM Plex Sans KR',sans-serif;color:var(--ink);background:var(--bg);
+  background-image:radial-gradient(#d8e1f5 1.5px,transparent 1.5px);background-size:26px 26px;line-height:1.6}
+#app{max-width:820px;margin:0 auto;padding:20px 16px 60px}
+h1,h2,h3,button,.disp{font-family:'Jua',sans-serif;font-weight:400}
+.card{background:#fff;border:2px solid var(--ink);border-radius:20px;box-shadow:var(--shadow);padding:20px;margin-bottom:16px}
+.btn{display:inline-block;padding:11px 20px;border:2px solid var(--ink);border-radius:14px;background:var(--blue);
+  color:#fff;font-size:1rem;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .08s;font-family:'Jua'}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.sub{background:#fff;color:var(--ink)}
+.btn.yellow{background:var(--yellow);color:var(--ink)}
+.btn.green{background:var(--green)}
+.btn.red{background:var(--red)}
+.btn.wide{display:block;width:100%;text-align:center;padding:14px}
+.btn+.btn{margin-left:8px}
+input[type=password],textarea{width:100%;border:2px solid var(--ink);border-radius:12px;padding:11px;
+  font-family:'IBM Plex Sans KR';font-size:1rem;background:#fff}
+textarea{min-height:120px;resize:vertical}
+.tag{display:inline-block;background:var(--yellow);border:2px solid var(--ink);border-radius:99px;
+  padding:1px 13px;font-family:'Jua';font-size:.85rem;margin-bottom:8px}
+.status-pill{font-family:'Jua';border:2px solid var(--ink);border-radius:99px;padding:4px 16px}
+.status-pill.on{background:var(--green-soft);color:var(--green)}
+.status-pill.off{background:#FFE4E2;color:var(--red)}
+.cls-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.cls-btn{padding:18px 10px;border:2px solid var(--ink);border-radius:16px;background:#fff;
+  font-family:'Jua';font-size:1.1rem;cursor:pointer;box-shadow:var(--shadow);text-align:center}
+.cls-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.cls-btn .st{display:block;font-size:.75rem;margin-top:4px}
+.cls-btn .st.on{color:var(--green)}
+.cls-btn .st.off{color:var(--red)}
+.stat-row{display:flex;gap:14px;margin:10px 0}
+.stat-box{flex:1;border:2px solid var(--ink);border-radius:18px;padding:14px 10px;text-align:center;box-shadow:var(--shadow)}
+.stat-box .num{font-family:'Jua';font-size:2.4rem;line-height:1.1}
+.stat-box.buy{background:var(--green-soft)}.stat-box.buy .num{color:var(--green)}
+.stat-box.dont{background:#FFE4E2}.stat-box.dont .num{color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{border-bottom:1.5px solid #E1E7F5;padding:9px 6px;text-align:center}
+th{font-family:'Jua';font-weight:400;background:var(--blue-soft);border-bottom:2px solid var(--ink)}
+td:first-child,th:first-child{text-align:left;font-weight:700}
+.total-cell{font-family:'Jua';color:var(--blue);font-size:1.05rem}
+.choice-buy{color:var(--green);font-family:'Jua'}
+.choice-dont{color:var(--red);font-family:'Jua'}
+.small{font-size:.84rem;color:var(--gray)}
+.rowflex{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.fade{animation:f .3s ease}@keyframes f{from{opacity:0}to{opacity:1}}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* Apps Script 배포 URL — 학생용 index.html과 같은 주소를 붙여넣으세요.
+   비워 두면 체험 모드로 작동합니다 (비밀번호: dandi2026). */
+const API_URL = 'https://script.google.com/macros/s/AKfycbw7PcacbwlG3vyEHFh6EMtHfddKAOmtKrjvFov_v2stIJz60-hZK6J2bNiEH-XQ_tpwTQ/exec';
+
+const $ = s=>document.querySelector(s);
+const app = $('#app');
+let PW = sessionStorage.getItem('adcheck_pw') || '';
+let CLS = '';           // 현재 관리 중인 반
+let pollTimer = null;
+let lastData = null;
+
+/* ── 체험 모드 데이터 ── */
+const demoDB = {
+  classes:[{name:'1반',status:'진행중'},{name:'2반',status:'대기'}],
+  byCls:{
+    '1반':{teams:['1모둠','2모둠','3모둠','4모둠'],
+      scores:{'1모둠':{유튜브:5,블로그:4,쇼핑몰:7,인스타그램:6,총점:22},'2모둠':{유튜브:6,블로그:6,쇼핑몰:8,인스타그램:5,총점:25},
+              '3모둠':{유튜브:3,블로그:5,쇼핑몰:6,인스타그램:4,총점:18},'4모둠':{유튜브:2,블로그:0,쇼핑몰:3,인스타그램:0,총점:5}},
+      finals:{'1모둠':'안산다','2모둠':'안산다','3모둠':'산다'}, stats:{buy:1,dont:2},
+      reasons:[
+        {team:'1모둠',channel:'유튜브',item:'롱폼',text:'내돈내산이라고 했는데 자기 이름 할인코드가 있어서 뒷광고 같아요',pass:true,note:'AI 채점: 핵심 증거를 정확히 짚었어요!'},
+        {team:'2모둠',channel:'쇼핑몰',item:'성적그래프',text:'8명만 조사했고 눈금이 70점부터 시작해서 차이가 커 보여요',pass:true,note:'AI 채점: 두 가지 문제를 모두 찾았네요!'},
+        {team:'3모둠',channel:'인스타그램',item:'배터리',text:'그냥 좋아보여서요',pass:false,note:'AI 채점: 카드 속 작은 글씨를 다시 살펴볼까요?'},
+      ],
+      ranks:[
+        {text:"'3개월 무료' 뒤에 숨은 자동 결제 조건",score:8,r1:2,r2:1,r3:0},
+        {text:'내돈내산 영상 속 전용 할인코드(뒷광고)',score:5,r1:1,r2:1,r3:0},
+        {text:'성적 상승 그래프의 눈금과 조사 인원(8명)',score:3,r1:0,r2:1,r3:1},
+        {text:"'일주일 배터리'의 진짜 사용 조건(작은 글씨)",score:2,r1:0,r2:0,r3:2},
+      ]},
+    '2반':{teams:['사과팀','포도팀','수박팀'],
+      scores:{'사과팀':{유튜브:0,블로그:0,쇼핑몰:0,인스타그램:0,총점:0},'포도팀':{유튜브:0,블로그:0,쇼핑몰:0,인스타그램:0,총점:0},'수박팀':{유튜브:0,블로그:0,쇼핑몰:0,인스타그램:0,총점:0}},
+      finals:{}, stats:{buy:0,dont:0}}
+  }
+};
+function demoCls(){ return demoDB.byCls[CLS] || {teams:[],scores:{},finals:{},stats:{buy:0,dont:0}}; }
+
+async function api(payload){
+  payload = { cls: CLS, pw: PW, ...payload };
+  if(!API_URL){
+    await new Promise(r=>setTimeout(r,250));
+    switch(payload.action){
+      case 'teacherLogin': return {ok: payload.pw==='dandi2026', classes: demoDB.classes};
+      case 'getDashboard': {
+        const c = demoDB.classes.find(x=>x.name===CLS);
+        return {ok:true, status:c?c.status:'진행중', classes:demoDB.classes, ...demoCls()};
+      }
+      case 'setStatus': { const c=demoDB.classes.find(x=>x.name===CLS); if(c)c.status=payload.status; return {ok:true}; }
+      case 'setClasses': {
+        const prev={}; demoDB.classes.forEach(c=>prev[c.name]=c.status);
+        demoDB.classes = payload.classes.map(n=>({name:n,status:prev[n]||'진행중'}));
+        payload.classes.forEach(n=>{ if(!demoDB.byCls[n]) demoDB.byCls[n]={teams:[],scores:{},finals:{},stats:{buy:0,dont:0}}; });
+        return {ok:true};
+      }
+      case 'setTeams': {
+        const d=demoCls(); d.teams=payload.teams;
+        payload.teams.forEach(t=>{ if(!d.scores[t]) d.scores[t]={유튜브:0,블로그:0,쇼핑몰:0,인스타그램:0,총점:0}; });
+        return {ok:true};
+      }
+      case 'resetFinal': { const d=demoCls(); d.stats={buy:0,dont:0}; d.finals={}; return {ok:true}; }
+      case 'resetAll': { const d=demoCls(); d.stats={buy:0,dont:0}; d.finals={};
+        Object.keys(d.scores).forEach(t=>d.scores[t]={유튜브:0,블로그:0,쇼핑몰:0,인스타그램:0,총점:0});
+        return {ok:true, backup:'백업_'+CLS+'_0817_1030'}; }
+      default: return {ok:true};
+    }
+  }
+  const res = await fetch(API_URL,{method:'POST',
+    headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(payload)});
+  return res.json();
+}
+
+/* ── 로그인 ── */
+function scrLogin(msg){
+  clearInterval(pollTimer);
+  app.innerHTML = `<div class="fade" style="max-width:420px;margin:60px auto 0">
+    <div style="text-align:center;margin-bottom:18px">
+      <div style="font-size:2.6rem">🧑‍🏫</div>
+      <h1>강사 제어판</h1>
+      <p class="small">팩트체크! 광고 읽기</p>
+    </div>
+    <div class="card">
+      <label class="small" for="pw">비밀번호 (스프레드시트 [설정] 시트에서 변경)</label>
+      <input type="password" id="pw" style="margin-top:6px" onkeydown="if(event.key==='Enter')login()">
+      ${msg?`<p style="color:var(--red);font-size:.88rem;margin-top:8px">${msg}</p>`:''}
+      <button class="btn wide" style="margin-top:14px" onclick="login()">들어가기</button>
+      ${!API_URL?'<p class="small" style="margin-top:10px">💡 체험 모드입니다. 비밀번호: dandi2026</p>':''}
+    </div>
+  </div>`;
+  $('#pw').focus();
+}
+async function login(){
+  const pw = $('#pw').value;
+  PW = pw;
+  let r; try{ r = await api({action:'teacherLogin'}); }
+  catch(e){ PW=''; return scrLogin('연결에 실패했어요. 잠시 후 다시 시도해 주세요.'); }
+  if(!r.ok){ PW=''; return scrLogin('비밀번호가 맞지 않아요.'); }
+  sessionStorage.setItem('adcheck_pw', pw);
+  scrClasses(r.classes);
+}
+function logout(){ sessionStorage.removeItem('adcheck_pw'); PW=''; CLS=''; scrLogin(); }
+
+/* ── 반 선택 + 반 목록 관리 ── */
+function scrClasses(classes){
+  clearInterval(pollTimer);
+  CLS = '';
+  app.innerHTML = `<div class="fade">
+    <div class="rowflex" style="margin-bottom:14px">
+      <h1 style="font-size:1.5rem">🏫 반 선택</h1>
+      <button class="btn sub" onclick="logout()">잠그기</button>
+    </div>
+    <div class="card">
+      <span class="tag">관리할 반을 선택하세요</span>
+      <div class="cls-grid" style="margin-top:8px">
+        ${classes.map(c=>`<button class="cls-btn" onclick="enterClass('${c.name.replace(/'/g,"\\'")}')">
+          ${c.name}<span class="st ${c.status==='진행중'?'on':'off'}">${c.status==='진행중'?'● 진행 중':'⏸ 대기 중'}</span>
+        </button>`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <span class="tag">🗂 반 목록 편집</span>
+      <p class="small" style="margin-bottom:8px">한 줄에 한 반씩. 저장해도 각 반의 기록은 유지됩니다. (최대 20반)</p>
+      <textarea id="cls-edit">${classes.map(c=>c.name).join('\n')}</textarea>
+      <div style="margin-top:10px"><button class="btn green" onclick="saveClasses()">반 목록 저장</button></div>
+      <p class="small" style="margin-top:8px">💡 반별 학생 접속 주소: <b>index.html?class=반이름</b> (예: index.html?class=1반) — 반마다 QR코드로 만들어 주면 편해요. 주소 없이 접속하면 학생이 반을 직접 고릅니다.</p>
+    </div>
+  </div>`;
+}
+async function saveClasses(){
+  const classes = $('#cls-edit').value.split('\n').map(x=>x.trim()).filter(x=>x);
+  if(!classes.length) return alert('반을 한 개 이상 적어 주세요.');
+  await api({action:'setClasses', classes});
+  const r = await api({action:'teacherLogin'});
+  alert('반 목록을 저장했어요.');
+  scrClasses(r.classes||[]);
+}
+function enterClass(name){ CLS = name; scrDash(); }
+
+/* ── 반별 대시보드 ── */
+function scrDash(){
+  clearInterval(pollTimer);
+  app.innerHTML = `<div class="fade">
+    <div class="rowflex" style="margin-bottom:14px">
+      <h1 style="font-size:1.5rem">🧑‍🏫 ${CLS} 제어판</h1>
+      <div>
+        <span id="dash-status" class="status-pill on">불러오는 중…</span>
+        <button class="btn sub" onclick="backToClasses()">반 바꾸기</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="rowflex">
+        <div><span class="tag">수업 상태</span>
+          <p class="small">'대기'로 바꾸면 이 반 학생들이 새로 입장할 수 없어요. (다른 반에는 영향 없음)</p></div>
+        <button class="btn yellow" id="btn-status" onclick="toggleStatus()">…</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="tag">🏅 ${CLS} 꼭 확인해야 하는 정보 순위</span>
+      <div id="rank-list"><p class="small">아직 순위를 제출한 팀이 없어요.</p></div>
+      <p class="small" style="margin-top:8px">팀별 선택을 1순위 3점 · 2순위 2점 · 3순위 1점으로 합산 · 자동 새로고침</p>
+    </div>
+
+    <div class="card">
+      <span class="tag">🗳️ ${CLS} 산다 / 안 산다 누적</span>
+      <div class="stat-row">
+        <div class="stat-box buy"><div class="num" id="n-buy">–</div><div class="disp">산다 🛒</div></div>
+        <div class="stat-box dont"><div class="num" id="n-dont">–</div><div class="disp">안 산다 🙅</div></div>
+      </div>
+      <button class="btn red" onclick="resetFinal()">🗳️ 이 반 산다/안산다 리셋</button>
+    </div>
+
+    <div class="card">
+      <span class="tag">⭐ ${CLS} 팀별 점수 현황</span>
+      <div style="overflow-x:auto"><table id="score-table"><tbody></tbody></table></div>
+      <p class="small" style="margin-top:8px">5초마다 자동 새로고침 · 만점 27점 (채널별 ▶6 📝6 🛒9 📸6)</p>
+    </div>
+
+    <div class="card">
+      <div class="rowflex">
+        <span class="tag">✍️ ${CLS} 팀별 이유 서술</span>
+        <select id="rs-filter" onchange="drawReasons()" style="border:2px solid var(--ink);border-radius:10px;padding:6px 10px;font-family:'IBM Plex Sans KR'">
+          <option value="">전체 팀</option>
+        </select>
+      </div>
+      <div id="rs-list" style="max-height:340px;overflow-y:auto;margin-top:8px">
+        <p class="small">아직 제출된 이유가 없어요.</p>
+      </div>
+      <p class="small" style="margin-top:8px">O = AI 통과(+1점) · X = 불통과 · 자동 새로고침</p>
+    </div>
+
+    <div class="card">
+      <span class="tag">👥 ${CLS} 팀 설정</span>
+      <p class="small" style="margin-bottom:8px">한 줄에 한 팀씩 적고 저장하세요. (반당 최대 30팀)</p>
+      <textarea id="team-edit"></textarea>
+      <div style="margin-top:10px"><button class="btn green" onclick="saveTeams()">팀 저장</button></div>
+    </div>
+
+    <div class="card" style="border-color:var(--red)">
+      <span class="tag" style="background:#FFE4E2">⚠️ ${CLS} 전체 초기화</span>
+      <p class="small" style="margin-bottom:10px">이 반의 점수 기록과 산다/안산다 결과만 지웁니다. 다른 반은 그대로 유지돼요.</p>
+      <button class="btn red" onclick="resetAll()">🧹 이 반 기록 전체 초기화</button>
+    </div>
+  </div>`;
+  refresh(true);
+  pollTimer = setInterval(()=>refresh(false), 5000);
+}
+async function backToClasses(){
+  const r = await api({action:'teacherLogin'});
+  if(r.ok) scrClasses(r.classes||[]);
+}
+
+async function refresh(fillTeams){
+  let d; try{ d = await api({action:'getDashboard'}); }catch(e){ return; }
+  if(!d.ok){ if(d.error==='PW') return scrLogin('세션이 만료됐어요. 다시 입력해 주세요.'); return; }
+  lastData = d;
+  const st = $('#dash-status');
+  if(st){ st.textContent = d.status==='진행중' ? '● 진행 중' : '⏸ 대기 중';
+    st.className = 'status-pill ' + (d.status==='진행중'?'on':'off'); }
+  const bs = $('#btn-status');
+  if(bs) bs.textContent = d.status==='진행중' ? '⏸ 대기로 전환' : '▶ 수업 시작';
+  if($('#n-buy')){ $('#n-buy').textContent = d.stats.buy; $('#n-dont').textContent = d.stats.dont; }
+  const tb = $('#score-table tbody');
+  if(tb){
+    tb.innerHTML = `<tr><th>팀</th><th>▶ 유튜브</th><th>📝 블로그</th><th>🛒 쇼핑몰</th><th>📸 인스타</th><th>총점</th><th>최종 선택</th></tr>` +
+      (d.teams.length ? d.teams.map(t=>{
+        const s = d.scores[t]||{유튜브:0,블로그:0,쇼핑몰:0,인스타그램:0,총점:0};
+        const f = d.finals[t];
+        return `<tr><td>${t}</td><td>${s.유튜브}</td><td>${s.블로그}</td><td>${s.쇼핑몰}</td><td>${s.인스타그램}</td>
+          <td class="total-cell">${s.총점}</td>
+          <td>${f?`<span class="choice-${f==='산다'?'buy':'dont'}">${f}</span>`:'<span class="small">–</span>'}</td></tr>`;
+      }).join('') : `<tr><td colspan="7" class="small" style="text-align:center">아직 팀이 없어요. 아래에서 팀을 등록하세요.</td></tr>`);
+  }
+  if(fillTeams && $('#team-edit')) $('#team-edit').value = d.teams.join('\n');
+  // 이유 서술 표시
+  const sel = $('#rs-filter');
+  if(sel){
+    const keep = sel.value;
+    sel.innerHTML = '<option value="">전체 팀</option>' +
+      d.teams.map(t=>`<option value="${t}" ${t===keep?'selected':''}>${t}</option>`).join('');
+  }
+  drawReasons();
+  drawRanks();
+}
+
+function drawRanks(){
+  const box = $('#rank-list');
+  if(!box || !lastData) return;
+  const ranks = lastData.ranks||[];
+  if(!ranks.length){
+    box.innerHTML = '<p class="small">아직 순위를 제출한 팀이 없어요.</p>';
+    return;
+  }
+  const MEDAL = ['🥇','🥈','🥉'];
+  const max = ranks[0].score || 1;
+  box.innerHTML = ranks.map((r,i)=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:7px 2px;border-bottom:1.5px solid #E1E7F5;font-size:.92rem">
+      <span style="font-size:1.15rem;width:28px;text-align:center">${MEDAL[i]||(i+1)+'위'}</span>
+      <div style="flex:1">
+        <b>${escapeHtml(r.text)}</b>
+        <div style="height:9px;border:1.5px solid var(--ink);border-radius:99px;overflow:hidden;background:#fff;margin-top:3px">
+          <div style="height:100%;width:${Math.round(r.score/max*100)}%;background:${i===0?'var(--yellow)':'var(--blue-soft)'};border-right:${r.score?'1.5px solid var(--ink)':'none'}"></div>
+        </div>
+      </div>
+      <span style="font-family:'Jua';white-space:nowrap">${r.score}점
+        <span class="small">(1순위 ${r.r1}팀)</span></span>
+    </div>`).join('');
+}
+
+function drawReasons(){
+  const box = $('#rs-list');
+  if(!box || !lastData) return;
+  const filter = $('#rs-filter') ? $('#rs-filter').value : '';
+  const list = (lastData.reasons||[]).filter(r=>!filter || r.team===filter);
+  if(!list.length){
+    box.innerHTML = '<p class="small">아직 제출된 이유가 없어요.</p>';
+    return;
+  }
+  box.innerHTML = list.map(r=>`
+    <div style="padding:9px 4px;border-bottom:1.5px solid #E1E7F5;font-size:.9rem">
+      <b style="font-family:'Jua'">${r.team}</b>
+      <span class="small">· ${r.channel} › ${r.item}</span>
+      <span style="font-family:'Jua';color:${r.pass?'var(--green)':'var(--red)'}"> ${r.pass?'O':'X'}</span><br>
+      <span>${escapeHtml(r.text)}</span>
+      ${r.note?`<br><span class="small">🤖 ${escapeHtml(r.note)}</span>`:''}
+    </div>`).join('');
+}
+function escapeHtml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+async function toggleStatus(){
+  if(!lastData) return;
+  const next = lastData.status==='진행중' ? '대기' : '진행중';
+  await api({action:'setStatus', status:next});
+  refresh(false);
+}
+async function saveTeams(){
+  const teams = $('#team-edit').value.split('\n').map(x=>x.trim()).filter(x=>x);
+  if(!teams.length) return alert('팀을 한 개 이상 적어 주세요.');
+  await api({action:'setTeams', teams});
+  alert(CLS+' 팀 목록을 저장했어요.');
+  refresh(false);
+}
+async function resetFinal(){
+  if(!confirm(CLS+'의 산다/안산다 누적 결과를 지울까요?\n(팀 점수 기록과 다른 반 결과는 유지됩니다)')) return;
+  await api({action:'resetFinal'});
+  refresh(false);
+}
+async function resetAll(){
+  if(!confirm('⚠️ '+CLS+'의 모든 점수 기록 + 산다/안산다 결과를 지웁니다.\n지우기 전에 스프레드시트에 백업 시트가 자동으로 만들어져요.\n다른 반은 영향받지 않아요. 정말 초기화할까요?')) return;
+  if(!confirm('마지막 확인입니다. 초기화할까요?')) return;
+  const r = await api({action:'resetAll'});
+  alert(CLS+' 기록을 초기화했어요.\n'+
+    (r.backup ? '📦 백업 완료! 스프레드시트에 "'+r.backup+'" 시트로 저장됐어요.' : '(기록이 없어 백업은 만들지 않았어요)')+
+    '\n\n학생 기기에서는 시크릿 창으로 다시 접속하면 처음부터 시작할 수 있어요.');
+  refresh(false);
+}
+
+if(PW){
+  api({action:'teacherLogin'}).then(r=>{ r.ok ? scrClasses(r.classes||[]) : scrLogin(); }).catch(()=>scrLogin());
+} else scrLogin();
+</script>
+</body>
+</html>
