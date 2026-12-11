@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>디지털드로잉으로 나만의 굿즈 제작하기 발표회</title>
+<meta name="description" content="중등통합방과후 디지털드로잉 굿즈 발표회 감상 웹앱">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Do+Hyeon&display=swap">
+<style>
+/* VOICE  졸업 전시처럼 차분하고 단정한 발표회. 작품이 주인공
+   IDEA   전시장 벽 + 관람객이 손으로 쓰는 감상 노트(줄 노트)
+   PICTURE 작가마다 이모티콘 시트와 드로잉북 PDF를 크게
+   COLOUR 흰 벽, 먹색 글씨, 따뜻한 종이색 노트, 포인트는 코발트 블루 하나
+   TYPE   Pretendard(제목·UI) + 고운바탕(노트에 쓰는 글씨)
+   LAYOUT 허브 작품 벽 → 작가 부스 3단계 → 작가가 받은 감상 노트 */
+:root{--bg:#fff;--ink:#141414;--sub:#6b6b6b;--line:#e4e2dc;--wall:#f4f3ef;--paper:#fbf9f3;--rule:#d9dfe8;--margin:#e7b3ab;--acc:#2b45d4}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.6 "Pretendard Variable",Pretendard,"Malgun Gothic",sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header.top{position:sticky;top:0;z-index:20;background:rgba(18,17,16,.96);backdrop-filter:blur(10px);border-bottom:1px solid #2c2a26;color:#f3efe8}
+header.top .pill{background:transparent;color:#f3efe8;border-color:#4a463f}header.top .pill.on{background:#f3efe8;color:#121110}
+header.top .wrap{display:flex;align-items:center;gap:14px;height:64px}
+.logo{background:none;border:0;padding:0;font-weight:800;font-size:16px;letter-spacing:-.01em;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:15px;white-space:nowrap}
+.pill:hover{border-color:var(--ink)}
+.pill.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.eq{display:inline-flex;gap:2px;align-items:flex-end;height:14px}
+.eq b{width:3px;background:currentColor;border-radius:2px;height:4px}
+.pill.on .eq b{animation:eq 1s ease-in-out infinite}.pill.on .eq b:nth-child(2){animation-delay:.2s}.pill.on .eq b:nth-child(3){animation-delay:.4s}
+@keyframes eq{50%{height:14px}}
+.view{display:none}.view.show{display:block}
+.dh,.logo,.card h3,.paper h4,.tab,.btn,.cta,.note .who{font-family:"Do Hyeon","Pretendard Variable",sans-serif;font-weight:400!important}
+.card h3{font-size:20px}.paper h4{font-size:24px}.tab{font-size:18px}.btn{font-size:18px}.logo{font-size:19px}
+body{word-break:keep-all}
+#vArtist,#vInbox{background:#f3efe8;min-height:calc(100vh - 64px)}
+#vArtist .tab.on{border-color:var(--ink)}#vArtist .tabs{border-color:#ddd6ca}
+
+/* 전시 입구 */
+.entry{min-height:calc(100vh - 64px);display:flex;align-items:center;background:radial-gradient(1200px 500px at 75% 0%,#3a3733 0%,#1b1a18 60%,#121110 100%);color:#f3efe8;overflow:hidden}
+.entry-in{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px;align-items:center;min-height:520px;padding-top:56px;padding-bottom:56px}
+.entry .kicker{color:#c9b28a;letter-spacing:.02em}
+.entry h1{letter-spacing:0;font-family:"Do Hyeon",sans-serif;font-weight:400;font-weight:800;font-size:clamp(34px,4.6vw,58px);line-height:1.18;margin:0;letter-spacing:-.02em}
+.meta{display:flex;flex-wrap:wrap;gap:0;margin-top:34px;border-top:1px solid rgba(255,255,255,.16)}
+.meta div{padding:16px 28px 0 0;margin-right:28px;border-right:1px solid rgba(255,255,255,.12)}.meta div:last-child{border:0}
+.meta b{display:block;font-size:20px;font-weight:700}.meta span{font-size:13px;color:#a8a196}
+.hang{position:relative;height:420px}
+.hang figure{position:absolute;margin:0;padding:12px;background:#fbfaf7;box-shadow:0 30px 50px rgba(0,0,0,.55),0 0 0 6px #0d0d0c}
+.hang figure::before{content:"";position:absolute;left:50%;top:-140px;width:360px;height:260px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(255,236,200,.22),transparent);pointer-events:none}
+.hang img{display:block;width:100%;height:100%;object-fit:cover}
+.hang .f1{width:46%;aspect-ratio:1;left:0;top:40px}.hang .f2{width:36%;aspect-ratio:1;left:52%;top:0}.hang .f3{width:30%;aspect-ratio:1;left:58%;top:58%}
+.guide{background:#24221f;color:#d8d2c7;border-top:1px solid #34312c}
+.guide-in{display:flex;flex-wrap:wrap;gap:12px 30px;align-items:center;padding-top:18px;padding-bottom:18px;font-size:15px}
+.guide b{color:#fff}.guide ol{display:flex;flex-wrap:wrap;gap:10px 26px;margin:0;padding:0;list-style:none}
+.guide li{display:flex;gap:8px;align-items:center}.guide li span{width:22px;height:22px;border-radius:50%;border:1px solid #8c857a;display:grid;place-items:center;font-size:12px}
+.hall{background:linear-gradient(#efebe4,#e9e4db 85%,#d9d2c6);padding:56px 0 20px}
+.hall-t{font-family:"Do Hyeon",sans-serif;font-weight:400;font-size:30px;margin:0 0 34px;font-weight:800}
+.hall-t small{font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:14px;color:#8a8378;font-weight:600;margin-left:8px}
+/* 티켓·에티켓 */
+.cta{margin-top:30px;height:56px;padding:0 28px;border:0;border-radius:999px;background:#c9b28a;color:#161512;font-size:20px;cursor:pointer}
+.cta:hover{background:#d9c39b}
+.tk-room{background:radial-gradient(1000px 500px at 80% 0%,#34312d,#1b1a18 65%);color:#efe9df;min-height:calc(100vh - 64px)}
+.tk-in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:48px;padding-top:52px;padding-bottom:60px;align-items:start}
+.tk-room .kicker{color:#c9b28a}
+.rules h2{font-size:44px;margin:0 0 20px;font-weight:400}
+.eti{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.eti li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:16px 0;border-top:1px solid rgba(255,255,255,.12)}
+.eti b{font-size:17px;color:#fff}.eti span{color:#bdb5a8;font-size:15.5px}
+.order-t{font-size:26px;font-weight:400;margin:34px 0 12px}
+.order{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.order li{display:flex;gap:12px;align-items:center;color:#ddd6ca}
+.order li span{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid #c9b28a;color:#c9b28a;display:grid;place-items:center;font-size:13px}
+.tk-side{position:sticky;top:96px}
+.tk-form{background:#f6f1e7;color:var(--ink);padding:28px;border-radius:6px}
+.tk-form label.dh{display:block;font-size:20px;margin-bottom:8px}
+.tk-form input#tkName{width:100%;height:52px;padding:0 14px;border:1.5px solid #d8cfbe;border-radius:8px;font-size:18px;background:#fff}
+.agree{display:flex;gap:10px;align-items:center;margin-top:16px;font-size:15px}.agree input{width:20px;height:20px}
+.tk-form .cta{width:100%;background:#161512;color:#f6f1e7}
+.ticket{display:grid;grid-template-columns:minmax(0,1fr) 110px;background:#f6f1e7;color:#161512;border-radius:8px;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.45);animation:tk .6s ease-out}
+@keyframes tk{from{transform:translateY(-20px) rotate(-2deg);opacity:0}}
+.tk-main{padding:24px 26px;border-right:2px dashed #cbbfa8;position:relative}
+.tk-main small,.tk-stub small{font-size:11px;letter-spacing:.12em;color:#8a7d66;font-weight:700}
+.tk-main b{display:block;font-size:26px;line-height:1.2;margin:8px 0 4px}
+.tk-main p{margin:0;color:#6d6455;font-size:14px}
+.tk-main dl{display:flex;gap:26px;margin:18px 0 0}.tk-main dt{font-size:12px;color:#8a7d66}.tk-main dd{margin:0;font-size:18px;font-weight:800}
+.tk-stub{display:grid;place-content:center;text-align:center;background:#c9b28a}.tk-stub b{font-size:34px}
+.cta.go{width:100%}
+@media(max-width:980px){.tk-in{grid-template-columns:1fr}.tk-side{position:static}.eti li{grid-template-columns:1fr;gap:2px}}
+/* 허브 */
+.hero{padding:56px 0 34px;border-bottom:1px solid var(--line);margin-bottom:34px}
+.kicker{font-size:15px;font-weight:700;color:var(--acc);margin:0 0 14px}
+.hero h1{font-size:clamp(32px,4.8vw,54px);line-height:1.12;margin:0;font-weight:800;letter-spacing:-.03em;text-wrap:balance}
+.hero h1 span{display:block;color:var(--sub);font-weight:600}
+.hero p{margin:18px 0 0;color:var(--sub);max-width:620px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:44px 34px;padding-bottom:30px}
+.item{display:flex;flex-direction:column}
+.card{text-align:left;background:none;border:0;padding:0}
+.rv{margin:10px 6% 0;background:transparent!important;border-color:#cfc8bb!important;height:40px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px}
+.rv:hover{border-color:var(--ink)}
+.rv span{color:var(--acc)}
+.card .th{position:relative;aspect-ratio:4/5;display:grid;place-items:center;padding:12% 13% 10%}
+.card .th::before{content:"";position:absolute;left:50%;top:-30px;width:120%;height:70%;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(255,250,235,.95),rgba(255,250,235,0));pointer-events:none}
+.card .th img{position:relative;max-width:100%;max-height:100%;background:#fff;padding:7%;border:5px solid #1d1c1a;box-shadow:0 18px 30px rgba(40,30,15,.28);transition:transform .3s}
+.card:hover .th img{transform:translateY(-4px)}
+.label{background:#fff;padding:10px 12px;box-shadow:0 2px 6px rgba(0,0,0,.08);margin:0 6%}
+.card h3{margin:0;font-size:17px;font-weight:800}
+.card small{display:block;color:var(--sub);font-size:12.5px}
+.ph{width:100%;height:100%;display:grid;place-items:center;border:1px dashed #c9c6bd;color:#9a978e;font-size:14px;background:#fff;text-align:center;padding:10px}
+.foot{padding:24px 0 30px;color:#8a8378;font-size:13px}
+.boothset{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.boothset button{height:44px;min-width:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:700}
+.boothset button:hover{background:var(--ink);color:#fff}
+
+/* 작가 부스 */
+.booth-head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px;padding:34px 0 22px}
+.booth-head h2{font-family:"Do Hyeon",sans-serif;font-weight:400;margin:0;font-size:clamp(30px,3.8vw,44px);line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.booth-head p{margin:6px 0 0;color:var(--sub)}
+.tag{display:inline-block;margin-left:10px;padding:3px 10px;border-radius:6px;background:var(--ink);color:#fff;font-size:13px;font-weight:700;vertical-align:middle;letter-spacing:0}
+.switch{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tabs{display:flex;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{flex:none;height:54px;padding:0 22px;border:0;border-bottom:3px solid transparent;background:none;font-weight:700;color:var(--sub);font-size:16px}
+.tab b{margin-right:8px;color:#b5b2a9}
+.tab.on{color:var(--ink);border-color:var(--ink)}.tab.on b{color:var(--acc)}
+.panel{display:none;padding:28px 0 56px}.panel.show{display:block}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px;align-items:start}
+.stage{background:radial-gradient(700px 360px at 50% 0%,#3b3834,#1c1b19 70%);padding:clamp(20px,3.4vw,48px);display:grid;place-items:center;min-height:460px}
+.sheets{display:flex;gap:16px;justify-content:center;width:100%}.sheets img{flex:1 1 0;max-width:min(100%,520px);object-fit:contain}
+.stage img{max-width:100%;max-height:70vh;cursor:zoom-in;background:#fff;padding:10px;border:5px solid #0d0d0c;box-shadow:0 26px 46px rgba(0,0,0,.6)}
+.hint{margin-top:10px;font-size:14px;color:var(--sub)}
+.pdf{background:radial-gradient(900px 400px at 50% 0%,#3b3834,#1c1b19 70%);padding:clamp(14px,2.4vw,30px)}
+.pdf iframe{display:block;width:100%;height:78vh;border:0;background:#fff;box-shadow:0 26px 46px rgba(0,0,0,.55)}
+.pdfbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;font-size:14px;color:var(--sub)}
+.pdfbar a{color:var(--acc);font-weight:700}
+
+/* 종이 노트 */
+.paper{position:relative;background:var(--paper);border:1px solid #ebe6da;box-shadow:0 18px 36px rgba(60,50,20,.08);padding:30px 28px 26px 60px}
+.paper::before{content:"";position:absolute;top:0;bottom:0;left:42px;width:1.5px;background:var(--margin)}
+.paper h4{margin:0 0 4px;font-size:20px;font-weight:800}
+.paper .lead{margin:0 0 18px;color:var(--sub);font-size:15px}
+.paper label{display:block;font-size:15px;font-weight:700;margin:16px 0 2px}
+.lined,.paper input{width:100%;border:0;background-color:transparent;font-family:"Gowun Batang","Batang",serif;font-size:19px;color:#1d2a5c;line-height:36px;padding:0 4px}
+.lined{display:block;resize:none;min-height:108px;background-image:linear-gradient(transparent 35px,var(--rule) 35px);background-size:100% 36px;background-attachment:local;outline:none}
+.paper input{height:40px;border-bottom:1.5px solid var(--rule);outline:none}
+.lined:focus,.paper input:focus{background-color:rgba(43,69,212,.035)}
+.paper input:focus{border-bottom-color:var(--acc)}
+.lined::placeholder,.paper input::placeholder{color:#b4b0a6}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{padding:6px 12px;border-radius:999px;border:1px solid #e2ddd0;background:#fff;font-size:14px;color:var(--sub)}
+.chips button:hover{border-color:var(--ink);color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:22px}
+.btn{height:52px;padding:0 26px;border-radius:12px;border:0;background:var(--ink);color:#fff;font-weight:800;font-size:16px}
+.btn.blue{background:var(--acc)}
+.btn:disabled{opacity:.45;cursor:default}
+.recap{background:#fff;border:1px solid var(--line);padding:18px 20px;font-size:15px;color:var(--sub)}
+.recap b{color:var(--ink)}
+.sent{display:none;margin-top:18px;padding:18px 20px;background:#eef1ff;border-radius:12px;font-weight:700}
+.sent.show{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(140px);background:var(--ink);color:#fff;padding:14px 22px;border-radius:12px;font-weight:700;transition:transform .3s;z-index:50}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* 작가가 받은 노트 */
+.inbox-tip{padding:16px 20px;border-left:3px solid var(--acc);background:#f6f7ff;margin-bottom:24px;font-weight:700}
+.inbox{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;padding-bottom:56px}
+.note{padding:26px 24px 70px 60px}
+.note .who{font-family:"Gowun Batang",serif;font-weight:700;font-size:18px;margin-bottom:6px}
+.note dl{margin:0}.note dt{font-size:13px;font-weight:800;color:var(--sub);margin-top:12px}
+.note dd{margin:2px 0 0;font-family:"Gowun Batang",serif;font-size:17px;color:#1d2a5c;line-height:1.7}
+.note dd.q{font-size:20px;font-weight:700}
+.note .star{position:absolute;right:18px;bottom:16px;height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:800;font-size:14px}
+.note.on{outline:2px solid var(--acc)}
+.note.on .star{background:var(--acc);border-color:var(--acc);color:#fff}
+.empty{grid-column:1/-1;text-align:center;padding:56px 20px;background:var(--wall);color:var(--sub)}
+.zoom{position:fixed;inset:0;z-index:60;background:rgba(10,10,10,.9);display:none;place-items:center;padding:24px;cursor:zoom-out}
+.zoom.show{display:grid}.zoom img{max-width:100%;max-height:100%;background:#fff}
+
+@media(max-width:980px){.entry-in{grid-template-columns:1fr}.hang{height:340px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.two{grid-template-columns:1fr}}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.inbox{grid-template-columns:1fr}.pill .lbl{display:none}.paper{padding-left:44px}.paper::before{left:28px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <button class="logo" id="home">디지털드로잉 굿즈 발표회</button>
+  <span class="sp"></span>
+  <button class="pill" id="music" aria-pressed="false"><span class="eq"><b></b><b></b><b></b></span><span class="lbl" id="musicLbl">음악 켜기</span></button>
+</div></header>
+
+<main>
+<section class="view show" id="vHub">
+  <div class="entry"><div class="wrap entry-in">
+    <div class="entry-txt">
+      <p class="kicker">중등통합방과후 · 디지털드로잉 결과 발표회</p>
+      <h1>디지털드로잉으로<br>나만의 굿즈 제작하기</h1>
+      <div class="meta"><div><b id="nArtists"></b><span>참여 작가</span></div><div><b>이모티콘</b><span>굿즈 디자인</span></div><div><b>드로잉북</b><span>작업 기록</span></div></div>
+      <button class="cta" id="toTicket">입장하기 · 관람 티켓 끊기 →</button>
+    </div>
+    <div class="hang" id="hang"></div>
+  </div></div>
+</section>
+
+<section class="view" id="vTicket">
+  <div class="tk-room"><div class="wrap tk-in">
+    <div class="rules">
+      <p class="kicker">입장 전에 꼭 읽어 주세요</p>
+      <h2 class="dh">관람 에티켓</h2>
+      <ul class="eti">
+        <li><b>정성스럽게 감상해요</b><span>친구가 오랜 시간 공들인 작품이에요. 한 장 한 장 천천히 보며 작가의 생각을 느껴 보세요.</span></li>
+        <li><b>예의를 갖춰 써요</b><span>리뷰와 질문은 작가에게 직접 건네는 말이에요. 존중하는 말투로, 구체적으로 써 주세요.</span></li>
+        <li><b>칭찬은 구체적으로</b><span>"좋아요"보다 "표정마다 선 굵기가 달라 생동감 있어요"처럼 무엇이 좋았는지 적어요.</span></li>
+        <li><b>내 이름에 책임져요</b><span>실명으로 남기는 글이에요. 장난이나 비하하는 글은 쓰지 않아요.</span></li>
+        <li><b>작품을 지켜 줘요</b><span>친구의 작품을 허락 없이 캡처하거나 다른 곳에 올리지 않아요.</span></li>
+      </ul>
+      <h3 class="dh order-t">관람 순서</h3>
+      <ol class="order"><li><span>1</span>관람 티켓 끊기</li><li><span>2</span>작품을 골라 이모티콘 감상, 감상 노트 쓰기</li><li><span>3</span>드로잉북 넘겨 보기</li><li><span>4</span>실명으로 질문과 칭찬 남기기</li><li><span>5</span>감상이 끝나면 내 이름 아래 '리뷰 및 질문 확인'</li></ol>
+    </div>
+    <div class="tk-side">
+      <form class="tk-form" id="tkForm">
+        <label for="tkName" class="dh">관람객 이름 (실명)</label>
+        <input id="tkName" maxlength="20" autocomplete="off" placeholder="예) 김민지">
+        <label class="agree"><input type="checkbox" id="tkAgree"> 관람 에티켓을 읽었고 지키겠습니다</label>
+        <button class="cta" type="submit">관람 티켓 끊기</button>
+      </form>
+      <div class="ticket" id="ticket" hidden>
+        <div class="tk-main"><small>ADMIT ONE · 관람 티켓</small><b class="dh">디지털드로잉으로<br>나만의 굿즈 제작하기</b><p>중등통합방과후 결과 발표회</p><dl><div><dt>관람객</dt><dd id="tkWho"></dd></div><div><dt>날짜</dt><dd id="tkDate"></dd></div></dl></div>
+        <div class="tk-stub"><small>No.</small><b class="dh" id="tkNo"></b></div>
+      </div>
+      <button class="cta go" id="toHall" hidden>전시작품 감상하기 →</button>
+    </div>
+  </div></div>
+</section>
+
+<section class="view" id="vHall">
+  <div class="hall"><div class="wrap">
+    <h2 class="hall-t">전시 작품 <small>Exhibition</small></h2>
+    <div class="grid" id="grid"></div>
+    <div class="foot" id="modeNote"></div>
+  </div></div>
+</section>
+
+<section class="view" id="vArtist"><div class="wrap">
+  <div class="booth-head">
+    <div><h2 id="aName"></h2><p id="aIntro"></p></div>
+    <span class="sp"></span>
+    <button class="pill" id="back">← 전시장으로</button>
+  </div>
+    <div class="tabs">
+    <button class="tab on" data-p="0"><b>1</b>이모티콘 감상</button>
+    <button class="tab" data-p="1"><b>2</b>드로잉북 보기</button>
+    <button class="tab" data-p="2"><b>3</b>질문과 칭찬</button>
+  </div>
+
+  <div class="panel show" id="p0">
+    <div class="two">
+      <div><div class="stage" id="emojiBox"></div><div class="hint">이미지를 누르면 크게 볼 수 있어요.</div></div>
+      <div class="paper">
+        <h4>감상 노트</h4>
+        <p class="lead">이모티콘을 꼼꼼히 보고 적어 주세요.</p>
+        <label for="fPraise">칭찬하고 싶은 점</label>
+        <textarea class="lined" id="fPraise" maxlength="300" placeholder="표정, 색감, 선, 아이디어 중 좋았던 점"></textarea>
+        <label for="fUse">이럴 때 사용하면 좋겠어요</label>
+        <textarea class="lined" id="fUse" maxlength="300" placeholder="예) 시험 끝나고 친구에게 수고했다고 할 때"></textarea>
+        <div class="acts"><button class="btn" type="button" data-go="1" id="goBook">드로잉북 보기 →</button><button class="btn" type="button" data-go="2" id="goAsk">질문과 칭찬 쓰기 →</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="p1">
+    <div class="pdf" id="bookBox"></div>
+    <div class="pdfbar"><span>PDF 화면을 스크롤하거나 쪽 넘김 버튼으로 넘겨 보세요.</span><span><a id="bookOpen" href="#" target="_blank" rel="noopener">새 창에서 크게 보기</a></span></div>
+    <div class="acts"><button class="btn" type="button" data-go="2">질문과 칭찬 쓰기 →</button></div>
+  </div>
+
+  <div class="panel" id="p2">
+    <form class="two" id="noteForm">
+      <div class="paper">
+        <h4>작가에게 보내는 노트</h4>
+        <p class="lead" id="askLead"></p>
+        <label for="fName">이름 (실명)</label>
+        <input id="fName" maxlength="20" autocomplete="off" placeholder="예) 김민지">
+        <label for="fQ">작가에게 묻고 싶은 질문</label>
+        <textarea class="lined" id="fQ" maxlength="300" placeholder="작업 과정, 아이디어, 기법에 대해 궁금한 점"></textarea>
+        <div class="chips" id="chips"></div>
+        <label for="fCheer" id="cheerLbl">드로잉북을 보고 한마디 칭찬</label>
+        <textarea class="lined" id="fCheer" maxlength="300" placeholder="가장 인상 깊었던 장면이나 노력이 느껴진 부분"></textarea>
+        <div class="acts"><button class="btn blue" id="send" type="submit">작가에게 전달하기</button></div>
+        <div class="sent" id="sent"><span>전달했어요. 다른 작가의 작품도 감상해 보세요.</span><button class="btn" type="button" id="nextKid">전시장으로 돌아가기</button></div>
+      </div>
+      <aside class="recap" id="recap"></aside>
+    </form>
+  </div>
+</div></section>
+
+<section class="view" id="vInbox"><div class="wrap">
+  <div class="booth-head">
+    <div><h2 id="inTitle"></h2><p>친구들이 작품을 보고 남긴 리뷰와 질문입니다.</p></div>
+    <span class="sp"></span>
+    <button class="pill" id="reload">새로고침</button><button class="pill" id="back2">← 전시장으로</button>
+  </div>
+  <div class="inbox-tip">작가는 가장 인상 깊은 질문에 ★를 누르고, 그 질문에 대한 답을 종이에 적어 보세요.</div>
+  <div class="inbox" id="inbox"></div>
+</div></section>
+</main>
+
+<div class="zoom" id="zoom"><img alt="크게 보기"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+/* ============ 선생님이 바꾸는 곳 ============ */
+// name 이름, intro 작품 소개(없으면 비워 둠), emoji 이모티콘 이미지 파일 목록(여러 장 가능), book 드로잉북 PDF 파일(미제출이면 비워 둠), cover 드로잉북 표지(이모티콘이 없을 때 첫 화면에 표시)
+const ARTISTS = [
+  {name:'박설아', intro:'', emoji:['works/01_emoji1.jpg','works/01_emoji2.jpg'], book:'works/01_book.pdf', cover:'works/01_cover.jpg'},
+  {name:'남다옴', intro:'', emoji:['works/02_emoji1.jpg'], book:'works/02_book.pdf', cover:'works/02_cover.jpg'},
+  {name:'이한음', intro:'', emoji:['works/03_emoji1.jpg'], book:'works/03_book.pdf', cover:'works/03_cover.jpg'},
+  {name:'김지원', intro:'', emoji:['works/04_emoji1.jpg'], book:'works/04_book.pdf', cover:'works/04_cover.jpg'},
+  {name:'이지현', intro:'', emoji:['works/05_emoji1.jpg','works/05_emoji2.jpg'], book:'works/05_book.pdf', cover:'works/05_cover.jpg'},
+  {name:'채지아', intro:'', emoji:['works/06_emoji1.jpg','works/06_emoji2.jpg'], book:'works/06_book.pdf', cover:'works/06_cover.jpg'},
+  {name:'추성원', intro:'', emoji:['works/07_emoji1.jpg'], book:'works/07_book.pdf', cover:'works/07_cover.jpg'},
+  {name:'김민서', intro:'', emoji:['works/08_emoji1.jpg','works/08_emoji2.jpg'], book:'works/08_book.pdf', cover:'works/08_cover.jpg'},
+  {name:'김나율', intro:'', emoji:['works/09_emoji1.jpg','works/09_emoji2.jpg'], book:'works/09_book.pdf', cover:'works/09_cover.jpg'},
+  {name:'김희린', intro:'', emoji:['works/10_emoji1.jpg','works/10_emoji2.jpg'], book:'works/10_book.pdf', cover:'works/10_cover.jpg'},
+  {name:'박도현', intro:'', emoji:['works/11_emoji1.jpg'], book:''},  // 드로잉북 미제출
+  {name:'이준우', intro:'', emoji:['works/12_emoji1.jpg'], book:''},  // 드로잉북 미제출
+];
+// 리뷰·질문을 모으는 저장소 주소(구글 Apps Script 웹 앱). 비워 두면 이 PC에만 저장돼요.
+const SHEET_URL = '';
+/* =========================================== */
+
+const STARTERS=['캐릭터는 어떻게 구상했나요?','가장 공들인 부분은 어디인가요?','색을 정한 기준이 있나요?','작업에서 가장 어려웠던 점은?','실제 굿즈로 만든다면 어떤 제품이 좋을까요?'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('goods2:'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('goods2:'+k,JSON.stringify(v))}catch(e){}}};
+ARTISTS.forEach((a,i)=>a.id=i);
+const first=a=>[].concat(a.emoji||[])[0]||a.cover;
+const thumb=a=>first(a)?`<img src="${esc(first(a))}" alt="${esc(a.name)} 작품">`:'<div class="ph">작품 이미지가<br>들어갈 자리</div>';
+const Q={
+  async list(){if(!SHEET_URL)return store.get('notes',[]);const r=await fetch(SHEET_URL+'?t='+Date.now());if(!r.ok)throw new Error(r.status);return await r.json()},
+  async add(n){if(!SHEET_URL){const a=store.get('notes',[]);a.push(n);store.set('notes',a);return}
+    const r=await fetch(SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(n)});if(!r.ok)throw new Error(r.status)}};
+
+/* 배경음악: 저작권 걱정 없는 잔잔한 피아노를 브라우저가 직접 연주 */
+const Music={ctx:null,on:false,timer:null,step:0,
+  init(){if(this.ctx)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=this.ctx=new C();
+    this.master=c.createGain();this.master.gain.value=0;
+    const len=c.sampleRate*3,ir=c.createBuffer(2,len,c.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}
+    const rev=c.createConvolver();rev.buffer=ir;const wet=c.createGain();wet.gain.value=.55;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;
+    this.bus=c.createGain();this.bus.connect(lp);lp.connect(this.master);lp.connect(rev);rev.connect(wet);wet.connect(this.master);this.master.connect(c.destination)},
+  note(m,t,dur,v){const c=this.ctx,f=440*Math.pow(2,(m-69)/12),g=c.createGain();
+    [[1,'sine',1],[2,'sine',.18],[3,'triangle',.05]].forEach(([h,type,a])=>{const o=c.createOscillator();o.type=type;o.frequency.value=f*h;const gg=c.createGain();gg.gain.value=a;o.connect(gg);gg.connect(g);o.start(t);o.stop(t+dur+.1)});
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(v*.35,t+.6);g.gain.exponentialRampToValueAtTime(.0001,t+dur);g.connect(this.bus)},
+  chords:[[48,55,64,71,76],[45,52,60,67,72],[41,48,57,64,69],[43,50,59,62,67]],
+  tick(){const c=this.ctx,beat=.62;let t=c.currentTime+.05;
+    for(let n=0;n<4;n++){const ch=this.chords[(this.step>>2)%4],s=this.step%4;
+      if(s===0){this.note(ch[0]-12,t,4.5,.16);this.note(ch[0],t,4,.09)}
+      [1,2,3,4,2,3].slice(0,s%2?4:6).forEach((k,j)=>this.note(ch[k],t+j*beat*.5,2.6,.045+Math.random()*.02));
+      if(Math.random()<.45)this.note(ch[4]+12-(s%2?3:0),t+beat*1.5,2.4,.03);
+      t+=beat*3;this.step++}
+    this.next=t},
+  loop(){if(!this.on)return;this.tick();this.timer=setTimeout(()=>this.loop(),(this.next-this.ctx.currentTime-.5)*1000)},
+  start(){this.init();if(!this.ctx||this.on)return;this.ctx.resume().catch(()=>{});this.on=true;const g=this.master.gain,t=this.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(.8,t+2);this.loop();ui()},
+  stop(){if(!this.on)return;this.on=false;clearTimeout(this.timer);const g=this.master.gain,t=this.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+.8);ui()}};
+function ui(){$('#music').classList.toggle('on',Music.on);$('#music').setAttribute('aria-pressed',Music.on);$('#musicLbl').textContent=Music.on?'음악 끄기':'음악 켜기'}
+$('#music').onclick=()=>{if(Music.on){Music.stop();store.set('mute',true)}else{Music.start();store.set('mute',false)}};
+
+/* 화면 */
+let cur=null;
+addEventListener('pointerdown',()=>{if(cur&&!Music.on&&!store.get('mute',false))Music.start()},{once:true});
+function show(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('show',e.id===v));scrollTo(0,0)}
+$('#nArtists').textContent=ARTISTS.length+'인';
+const HANG=[0,8,5].map(i=>ARTISTS[i]).filter(a=>a&&(a.cover||first(a)));$('#hang').innerHTML=HANG.map((a,k)=>`<figure class="f${k+1}"><img src="${esc(a.cover||first(a))}" alt="${esc(a.name)} 작품"></figure>`).join('');
+$('#grid').innerHTML=ARTISTS.map(a=>`<div class="item"><button class="card" data-a="${a.id}"><div class="th">${thumb(a)}</div><div class="label"><h3>${esc(a.name)}</h3><small>${esc(a.intro||(a.book?'디지털드로잉 · 이모티콘, 드로잉북':'디지털드로잉 · 이모티콘'))}</small></div></button><button class="rv" data-r="${a.id}">리뷰 및 질문 확인 <span data-c="${a.id}"></span></button></div>`).join('');
+$('#grid').onclick=e=>{const r=e.target.closest('.rv');if(r){openInbox(+r.dataset.r);return}const b=e.target.closest('.card');if(b)openArtist(+b.dataset.a,true)};
+$('#modeNote').textContent=SHEET_URL?'리뷰와 질문은 한곳에 모여 모든 PC에서 함께 보입니다.':'지금은 저장소가 연결되지 않아 이 PC에서 쓴 글만 보입니다.';
+async function counts(){try{const all=await Q.list();ARTISTS.forEach(a=>{const n=all.filter(x=>x.to===a.name).length;const el=document.querySelector(`[data-c="${a.id}"]`);if(el)el.textContent=n?n+'개':''})}catch(e){}}
+function clearForm(){['fPraise','fUse','fName','fQ','fCheer'].forEach(id=>$('#'+id).value='');const t=ticket();if(t)$('#fName').value=t.name;$('#sent').classList.remove('show');$('#send').disabled=false}
+function openArtist(i,auto){cur=ARTISTS[i];
+  $('#aName').textContent=cur.name+' 작가';
+  $('#aIntro').textContent=cur.intro||(cur.book?'디지털드로잉 이모티콘 · 드로잉북':'디지털드로잉 이모티콘');
+  const em=[].concat(cur.emoji||[]);$('#emojiBox').innerHTML=em.length?`<div class="sheets">${em.map((u,k)=>`<img src="${esc(u)}" alt="${esc(cur.name)} 이모티콘 ${k+1}쪽">`).join('')}</div>`:'<div class="ph" style="min-height:360px">이모티콘 이미지가 들어갈 자리</div>';
+  $('#bookBox').innerHTML=cur.book?`<iframe src="${esc(cur.book)}#navpanes=0&view=Fit" title="${esc(cur.name)} 드로잉북"></iframe>`:'<div class="ph" style="min-height:60vh">드로잉북 PDF가 들어갈 자리</div>';
+  $('#bookOpen').href=cur.book||'#';$('#bookOpen').parentElement.hidden=!cur.book;
+  const nb=!cur.book;document.querySelector('.tab[data-p="2"] b').textContent=nb?'2':'3';document.querySelector('.tab[data-p="1"]').hidden=nb;$('#goBook').hidden=nb;$('#goAsk').hidden=!nb;$('#cheerLbl').textContent=nb?'작품을 보고 한마디 칭찬':'드로잉북을 보고 한마디 칭찬';$('#askLead').textContent=nb?'실명을 적고, 작품을 보며 궁금했던 점과 칭찬을 남겨 주세요.':'실명을 적고, 드로잉북을 보며 궁금했던 점과 칭찬을 남겨 주세요.';clearForm();tab(0);show('vArtist');
+  location.hash='a'+(i+1);
+  if(auto&&!store.get('mute',false))Music.start()}
+function tab(n){document.querySelectorAll('.tab').forEach((t,k)=>t.classList.toggle('on',k===n));document.querySelectorAll('.panel').forEach((p,k)=>p.classList.toggle('show',k===n));if(n===2)recap()}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>tab(+t.dataset.p));
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{tab(+b.dataset.go);scrollTo({top:0,behavior:'smooth'})});
+function home(){location.hash='';show(ticket()?'vHall':'vHub');counts()}
+const ticket=()=>{try{return JSON.parse(sessionStorage.getItem('goods2:ticket'))}catch(e){return null}};
+function showTicket(t){$('#tkWho').textContent=t.name;$('#tkDate').textContent=t.date;$('#tkNo').textContent=t.no;$('#ticket').hidden=false;$('#toHall').hidden=false;$('#tkForm').hidden=true}
+$('#toTicket').onclick=()=>{const t=ticket();if(t)showTicket(t);show('vTicket');location.hash='ticket'};
+$('#tkForm').onsubmit=e=>{e.preventDefault();const n=$('#tkName').value.trim();
+  if(n.length<2){toast('이름을 실명으로 적어 주세요.');$('#tkName').focus();return}
+  if(!$('#tkAgree').checked){toast('관람 에티켓을 읽고 체크해 주세요.');return}
+  const d=new Date(),t={name:n,date:`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`,no:String(Math.floor(100+Math.random()*900))};
+  try{sessionStorage.setItem('goods2:ticket',JSON.stringify(t))}catch(e){}
+  showTicket(t);if(!store.get('mute',false))Music.start()};
+$('#toHall').onclick=()=>{show('vHall');location.hash='hall';counts()};
+$('#home').onclick=()=>{location.hash='';show('vHub')};$('#back').onclick=home;
+$('#back2').onclick=home;$('#nextKid').onclick=home;$('#reload').onclick=()=>renderInbox();
+$('#emojiBox').onclick=e=>{if(e.target.tagName!=='IMG')return;$('#zoom img').src=e.target.src;$('#zoom').classList.add('show')};
+$('#zoom').onclick=()=>$('#zoom').classList.remove('show');
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#zoom').classList.remove('show')});
+
+/* 감상 노트 쓰기 */
+$('#chips').innerHTML=STARTERS.map(s=>`<button type="button">${esc(s)}</button>`).join('');
+$('#chips').onclick=e=>{const b=e.target.closest('button');if(b){$('#fQ').value=b.textContent;$('#fQ').focus()}};
+function recap(){const p=$('#fPraise').value.trim(),u=$('#fUse').value.trim();const no='<em>아직 쓰지 않았어요</em>';
+  $('#recap').innerHTML=`<b>1단계에서 쓴 감상 노트</b><p>칭찬하고 싶은 점: ${p?esc(p):no}</p><p>이럴 때 사용하면 좋겠어요: ${u?esc(u):no}</p><p>이 내용도 함께 작가에게 전달됩니다. 고치려면 1단계 탭을 누르세요.</p>`}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2600)}
+$('#noteForm').onsubmit=async e=>{e.preventDefault();
+  const v=id=>$('#'+id).value.trim();
+  if(!v('fPraise')||!v('fUse')){tab(0);toast('1단계 감상 노트(칭찬, 사용하면 좋을 때)를 먼저 써 주세요.');return}
+  if(v('fName').length<2){$('#fName').focus();toast('이름을 실명으로 적어 주세요.');return}
+  if(v('fQ').length<5){$('#fQ').focus();toast('질문을 조금 더 자세히 적어 주세요.');return}
+  if(v('fCheer').length<2){$('#fCheer').focus();toast('칭찬 한마디를 적어 주세요.');return}
+  const n={to:cur.name,from:v('fName'),praise:v('fPraise'),use:v('fUse'),q:v('fQ'),cheer:v('fCheer'),nobook:!cur.book,time:new Date().toLocaleString('ko-KR')};
+  $('#send').disabled=true;$('#send').textContent='전달하는 중…';
+  try{await Q.add(n);$('#sent').classList.add('show');toast(`${cur.name} 작가에게 노트를 전달했어요.`)}
+  catch(err){$('#send').disabled=false;toast('전달하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.')}
+  $('#send').textContent='작가에게 전달하기'};
+
+/* 작가가 받은 노트 */
+function openInbox(i){cur=ARTISTS[i];$('#inTitle').textContent=cur.name+' 작가님에게 질문있어요~';show('vInbox');location.hash='r'+(i+1);renderInbox()}
+async function renderInbox(){$('#inbox').innerHTML='<div class="empty">불러오는 중이에요…</div>';let all;
+  try{all=await Q.list()}catch(e){$('#inbox').innerHTML='<div class="empty">불러오지 못했어요. 인터넷 연결을 확인하고 새로고침을 눌러 주세요.</div>';return}
+  const stars=store.get('stars',[]);const list=all.filter(n=>n.to===cur.name);
+  $('#inbox').innerHTML=list.length?list.map(n=>{const k=n.time+'|'+n.from,on=stars.includes(k);return `<div class="paper note${on?' on':''}" data-k="${esc(k)}"><div class="who">${esc(n.from)}의 노트</div><dl><dt>질문</dt><dd class="q">${esc(n.q)}</dd><dt>이모티콘 칭찬</dt><dd>${esc(n.praise)}</dd><dt>이럴 때 사용하면 좋겠어요</dt><dd>${esc(n.use)}</dd><dt>${n.nobook?'작품 칭찬':'드로잉북 칭찬'}</dt><dd>${esc(n.cheer)}</dd></dl><button class="star" type="button">${on?'★ 인상 깊은 질문':'☆ 이 질문 고르기'}</button></div>`}).join(''):'<div class="empty">아직 받은 노트가 없어요. 친구들이 감상을 마칠 때까지 기다려 주세요.</div>'}
+$('#inbox').onclick=e=>{const b=e.target.closest('.star');if(!b)return;const k=b.parentElement.dataset.k;let s=store.get('stars',[]);s=s.includes(k)?s.filter(x=>x!==k):[...s,k];store.set('stars',s);renderInbox()};
+
+if(location.hash==='#hall'&&ticket())show('vHall');if(location.hash==='#ticket'){const t=ticket();if(t)showTicket(t);show('vTicket')}
+counts();const h=location.hash.match(/^#(a|r)(\d+)$/);if(h&&ARTISTS[h[2]-1]){h[1]==='r'?openInbox(h[2]-1):openArtist(h[2]-1,false)}
+}
+</script>
+</body>
+</html>
