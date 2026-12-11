@@ -16,6 +16,7 @@
    LAYOUT 허브 5×2 격자 → 작가 부스(감상/드로잉북/질문 3단계 탭) → 작가 모드 */
 :root{--bg:#fff;--ink:#1b1f3b;--sub:#5d6280;--line:#e6e7ef;--soft:#f5f6fa;--acc:#ff5a3c;--acc2:#ffe9e4;--ok:#18a058}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.6 "Pretendard Variable",Pretendard,"Malgun Gothic",sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -53,6 +54,8 @@ header.top .wrap{display:flex;align-items:center;gap:14px;height:68px}
 .seen{position:absolute;top:20px;right:20px;background:var(--ok);color:#fff;font-size:13px;font-weight:800;padding:3px 10px;border-radius:999px}
 .foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:22px 0 50px;border-top:1px solid var(--line);color:var(--sub);font-size:15px}
 .note{font-size:13px;color:var(--sub)}
+.ask-btn{background:var(--acc2);border-color:var(--acc2);color:#a3301a}.ask-btn:hover{border-color:var(--acc)}
+.badge{min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:var(--acc);color:#fff;font-size:13px;display:inline-grid;place-items:center}.badge:empty{display:none}
 .boothset{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .boothset button{height:44px;min-width:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:#fff;font-weight:800}
 .boothset button:hover{background:var(--ink);color:#fff}
@@ -150,7 +153,7 @@ textarea:focus{border-color:var(--ink);outline:none}
   <div class="grid" id="grid"></div>
   <div class="foot">
     <div><b style="color:var(--ink)">교실 PC 설정</b><br>각 PC에서 번호를 한 번 누르면 그 PC가 해당 작가의 부스가 돼요. 질문은 그 PC에 저장돼요.<div class="boothset" id="boothSet"></div></div>
-    <button class="pill" id="toMine">작가 모드: 내가 받은 질문 보기</button>
+    
   </div>
 </div></section>
 
@@ -159,7 +162,7 @@ textarea:focus{border-color:var(--ink);outline:none}
     <div class="avatar" id="aAv"></div>
     <div><h2 id="aName"></h2><p id="aIntro"></p></div>
     <span class="sp"></span>
-    <button class="pill" id="boothMine" hidden>작가 모드</button><button class="pill" id="back">← 전시장으로</button>
+    <button class="pill ask-btn" id="boothMine">작가님에게 질문있어요~ <span class="badge" id="qBadge"></span></button><button class="pill" id="back">← 전시장으로</button>
   </div>
   <div class="tabs" role="tablist">
     <button class="tab on" data-p="0"><span>1</span>이모티콘 감상</button>
@@ -206,11 +209,11 @@ textarea:focus{border-color:var(--ink);outline:none}
 
 <section class="view" id="vMine"><div class="wrap">
   <div class="booth-head">
-    <div><h2>작가 모드: 내가 받은 질문</h2><p>내 이름을 눌러 친구들이 남긴 질문을 확인해요.</p></div>
+    <div><h2 id="mineTitle">작가님에게 질문있어요~</h2><p>친구들이 작품을 보고 남긴 질문이에요.</p></div>
     <span class="sp"></span>
-    <button class="pill" id="back2">← 전시장으로</button>
+    <button class="pill" id="back2">← 작품으로 돌아가기</button>
   </div>
-  <div class="mine-pick" id="minePick"></div>
+  
   <div class="paper" id="paperTip" hidden>✍ 가장 인상 깊은 질문에 ★를 누르고, 그 질문에 대한 답을 종이에 적어 보세요.</div>
   <div class="inbox" id="inbox"></div>
 </div></section>
@@ -309,16 +312,16 @@ function openArtist(i,auto=true){cur=ARTISTS[i];const v=$('#vArtist');v.style.se
   const pdf=typeof cur.book==='string';
   $('#pages').innerHTML=pdf?`<figure><iframe src="${esc(cur.book)}#view=FitH" title="드로잉북"></iframe></figure>`:cur.book.map((p,k)=>`<figure><img src="${esc(p)}" alt="드로잉북 ${k+1}쪽" loading="lazy"></figure>`).join('');
   $('#pages').scrollLeft=0;pageCount();
-  renderWho();renderChips();renderMine();tab(0);show('vArtist');location.hash=(BOOTH===i?'booth':'a')+(i+1);$('#back').hidden=BOOTH===i;$('#boothMine').hidden=BOOTH!==i;
+  renderWho();renderChips();renderMine();tab(0);show('vArtist');location.hash=(BOOTH===i?'booth':'a')+(i+1);$('#back').hidden=BOOTH===i;const n=store.get('qs',[]).filter(q=>q.to===cur.name).length;$('#qBadge').textContent=n||'';
   if(auto&&!store.get('mute',false))Music.start()}
 function tab(n){document.querySelectorAll('.tab').forEach((t,k)=>{t.classList.toggle('on',k===n);if(k<n)t.classList.add('done');if(n===0&&k)t.classList.remove('done')});
   document.querySelectorAll('.panel').forEach((p,k)=>p.classList.toggle('show',k===n));if(n===1)pageCount()}
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>tab(+t.dataset.p));
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{tab(+b.dataset.go);scrollTo({top:0,behavior:'smooth'})});
 function home(){if(BOOTH!==null){openArtist(BOOTH,false);return}location.hash='';renderHub();show('vHub')}
-$('#home').onclick=$('#back').onclick=$('#back2').onclick=home;
+$('#home').onclick=$('#back').onclick=home;$('#back2').onclick=()=>openArtist(cur.id,false);
 $('#nextKid').onclick=()=>{openArtist(cur.id,false)};
-$('#boothMine').onclick=()=>{mineName=cur.name;renderPick();show('vMine');loadInbox()};
+$('#boothMine').onclick=()=>{mineName=cur.name;$('#mineTitle').textContent=cur.name+' 작가님에게 질문있어요~';show('vMine');loadInbox()};
 $('#boothSet').innerHTML=ARTISTS.map((a,i)=>`<button data-b="${i}" title="${esc(a.name)}">${i+1}</button>`).join('');
 $('#boothSet').onclick=e=>{const b=e.target.closest('button');if(!b)return;BOOTH=+b.dataset.b;openArtist(BOOTH,false)};
 addEventListener('pointerdown',()=>{if(cur&&!Music.on&&!store.get('mute',false))Music.start()},{once:true});
@@ -352,19 +355,16 @@ $('#qForm').onsubmit=async e=>{e.preventDefault();const text=$('#qText').value.t
   $('#send').disabled=true;
   try{await Q.add(q);const s=store.get('sent',[]);s.push(q);store.set('sent',s);$('#qText').value='';renderMine();
     const seen=store.get('seen',[]);if(!seen.includes(cur.id)){seen.push(cur.id);store.set('seen',seen)}
-    toast(`${cur.name} 작가에게 질문을 보냈어요!`);if(BOOTH!==null)$('#doneBox').classList.add('show')}
+    toast(`${cur.name} 작가에게 질문을 보냈어요!`);$('#qBadge').textContent=store.get('qs',[]).filter(q=>q.to===cur.name).length||'';if(BOOTH!==null)$('#doneBox').classList.add('show')}
   catch(err){toast('보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.')}
   $('#send').disabled=false};
 
 /* 작가 모드 */
 let mineName=null;
-$('#toMine').onclick=()=>{renderPick();show('vMine');if(mineName)loadInbox()};
-function renderPick(){$('#minePick').innerHTML=ARTISTS.map(a=>`<button data-n="${esc(a.name)}" class="${a.name===mineName?'on':''}">${esc(a.name)}</button>`).join('')}
-$('#minePick').onclick=e=>{const b=e.target.closest('button');if(!b)return;mineName=b.dataset.n;renderPick();loadInbox()};
 async function loadInbox(){$('#paperTip').hidden=false;$('#inbox').innerHTML='<div class="empty">질문을 불러오는 중이에요…</div>';
   let all;try{all=await Q.list()}catch(e){all=store.get('qcache',null);if(!all){$('#inbox').innerHTML='<div class="empty">질문을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</div>';return}}
   const stars=store.get('stars',[]);const list=all.filter(q=>q.to===mineName);
-  $('#inbox').innerHTML=list.length?list.map(q=>{const k=q.to+'|'+q.from+'|'+q.text;const on=stars.includes(k);return `<div class="q${on?' star':''}" data-k="${esc(k)}"><em>${esc(q.from)}의 질문</em>${esc(q.text)}<button>${on?'★ 인상 깊은 질문':'☆ 고르기'}</button></div>`}).join(''):'<div class="empty">아직 받은 질문이 없어요.</div>'}
+  $('#inbox').innerHTML=list.length?list.map(q=>{const k=q.to+'|'+q.from+'|'+q.text;const on=stars.includes(k);return `<div class="q${on?' star':''}" data-k="${esc(k)}"><em>${esc(q.from)}의 질문</em>${esc(q.text)}<button>${on?'★ 인상 깊은 질문':'☆ 고르기'}</button></div>`}).join(''):'<div class="empty">아직 받은 질문이 없어요. 친구들이 감상을 마칠 때까지 조금만 기다려 주세요.</div>'}
 $('#inbox').onclick=e=>{const b=e.target.closest('.q button');if(!b)return;const k=b.parentElement.dataset.k;let s=store.get('stars',[]);s=s.includes(k)?s.filter(x=>x!==k):[...s,k];store.set('stars',s);loadInbox()};
 
 renderHub();
