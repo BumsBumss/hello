@@ -187,6 +187,7 @@ body{word-break:keep-all}
 <header class="top"><div class="wrap">
   <button class="logo" id="home">디지털드로잉 굿즈 발표회</button>
   <span class="sp"></span>
+  <button class="pill" id="hallBtn" hidden>← 메인 전시장으로</button>
   <button class="pill" id="music" aria-pressed="false"><span class="eq"><b></b><b></b><b></b></span><span class="lbl" id="musicLbl">음악 켜기</span></button>
 </div></header>
 
@@ -246,7 +247,7 @@ body{word-break:keep-all}
   <div class="booth-head">
     <div><h2 id="aName"></h2><p id="aIntro"></p></div>
     <span class="sp"></span>
-    <button class="pill" id="back">← 전시장으로</button>
+    <button class="pill" id="back" hidden>← 전시장으로</button>
   </div>
     <div class="tabs">
     <button class="tab on" data-p="0"><b>1</b>이모티콘 감상</button>
@@ -370,7 +371,7 @@ $('#music').onclick=()=>{if(Music.on){Music.stop();store.set('mute',true)}else{M
 /* 화면 */
 let cur=null;
 addEventListener('pointerdown',()=>{if(cur&&!Music.on&&!store.get('mute',false))Music.start()},{once:true});
-function show(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('show',e.id===v));scrollTo(0,0)}
+function show(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('show',e.id===v));$('#hallBtn').hidden=!['vArtist','vInbox'].includes(v);scrollTo(0,0)}
 $('#nArtists').textContent=ARTISTS.length+'인';
 const HANG=[0,8,5].map(i=>ARTISTS[i]).filter(a=>a&&(a.cover||first(a)));$('#hang').innerHTML=HANG.map((a,k)=>`<figure class="f${k+1}"><img src="${esc(a.cover||first(a))}" alt="${esc(a.name)} 작품"></figure>`).join('');
 $('#grid').innerHTML=ARTISTS.map(a=>`<div class="item"><button class="card" data-a="${a.id}"><div class="th">${thumb(a)}</div><div class="label"><h3>${esc(a.name)}</h3><small>${esc(a.intro||(a.book?'디지털드로잉 · 이모티콘, 드로잉북':'디지털드로잉 · 이모티콘'))}</small></div></button><button class="rv" data-r="${a.id}">리뷰 및 질문 확인 <span data-c="${a.id}"></span></button></div>`).join('');
@@ -400,6 +401,7 @@ $('#tkForm').onsubmit=e=>{e.preventDefault();const n=$('#tkName').value.trim();
   const d=new Date(),t={name:n,date:`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`,no:String(Math.floor(100+Math.random()*900))};
   try{sessionStorage.setItem('goods2:ticket',JSON.stringify(t))}catch(e){}
   showTicket(t);if(!store.get('mute',false))Music.start()};
+$('#hallBtn').onclick=()=>{location.hash='hall';show('vHall');counts()};
 $('#toHall').onclick=()=>{show('vHall');location.hash='hall';counts()};
 $('#home').onclick=()=>{location.hash='';show('vHub')};$('#back').onclick=home;
 $('#back2').onclick=home;$('#nextKid').onclick=home;$('#reload').onclick=()=>renderInbox();
